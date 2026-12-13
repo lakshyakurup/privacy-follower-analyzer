@@ -22,22 +22,25 @@ export function computeRelationships(
 ): AnalysisResult {
   const followerMap = toMap(followers);
   const followingMap = toMap(following);
+  const followingMissing = source === "upload" && followers.length > 0 && following.length === 0;
 
   const notFollowingBack: AccountEntry[] = [];
   const youDontFollowBack: AccountEntry[] = [];
   const mutuals: AccountEntry[] = [];
 
-  for (const f of following) {
-    if (followerMap.has(f.username)) {
-      mutuals.push(f);
-    } else {
-      notFollowingBack.push(f);
+  if (!followingMissing) {
+    for (const f of following) {
+      if (followerMap.has(f.username)) {
+        mutuals.push(f);
+      } else {
+        notFollowingBack.push(f);
+      }
     }
-  }
 
-  for (const f of followers) {
-    if (!followingMap.has(f.username)) {
-      youDontFollowBack.push(f);
+    for (const f of followers) {
+      if (!followingMap.has(f.username)) {
+        youDontFollowBack.push(f);
+      }
     }
   }
 
@@ -63,10 +66,13 @@ export function computeRelationships(
       analyzedAt: new Date().toISOString(),
       source,
       hasPreviousSnapshot: Boolean(previousSnapshot),
+      warning: followingMissing
+        ? "Following is 0 because this upload has no following.json or following.html. “Don’t follow you back” cannot be calculated from followers alone, so those tabs are left empty instead of pretending everyone follows you back. Your profile can also show more people than the file: the profile number is live, the export is a snapshot from when you requested it, and any date range other than All time leaves people out. Export again with Accounts Center → Download your information → Followers and following → All time → JSON, then drop that ZIP or the unzipped folder."
+        : undefined,
     },
   };
 
-  if (previousSnapshot && previousSnapshot.followers?.length) {
+  if (previousSnapshot && previousSnapshot.followers?.length && !followingMissing) {
     const prevSet = new Set(
       previousSnapshot.followers.map((u) => u.toLowerCase())
     );

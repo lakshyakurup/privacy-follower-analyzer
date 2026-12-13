@@ -25,6 +25,14 @@ const RESERVED = new Set([
   "share",
 ]);
 
+export interface ExtractedLists {
+  followers: AccountEntry[];
+  following: AccountEntry[];
+  pending: AccountEntry[];
+  filesRead: string[];
+  error?: ParseError;
+}
+
 function normalizeHandle(raw: string): string | null {
   let handle = raw.trim().toLowerCase().replace(/^@/, "").replace(/\/+$/, "");
   try {
@@ -78,7 +86,21 @@ function toAccount(raw: unknown): AccountEntry | null {
     }
   }
 
-  const username = fromValue || fromTitle || fromHref;
+  if (Array.isArray(obj.label_values)) {
+    for (const item of obj.label_values) {
+      if (!item || typeof item !== "object") continue;
+      const row = item as Record<string, unknown>;
+      const label = typeof row.label === "string" ? row.label.toLowerCase() : "";
+      if (typeof row.value === "string") {
+        if (!fromHref && /href|url|link/.test(label)) fromHref = usernameFromHref(row.value);
+        if (!fromValue && /user|name|title|value/.test(label)) fromValue = normalizeHandle(row.value);
+        if (!fromHref) fromHref = usernameFromHref(row.value);
+      }
+      if (timestamp === undefined && typeof row.timestamp === "number") timestamp = row.timestamp;
+    }
+  }
+
+  const username = fromValue || fromHref || fromTitle;
   if (!username) return null;
   const entry: AccountEntry = { username };
   if (timestamp !== undefined && Number.isFinite(timestamp) && timestamp > 0) {
@@ -98,7 +120,7 @@ function dedupe(list: AccountEntry[]): AccountEntry[] {
 }
 
 function collectFromJson(node: unknown, into: AccountEntry[], depth = 0) {
-  if (depth > 8 || node == null) return;
+  if (depth > 10 || node == null) return;
   if (Array.isArray(node)) {
     for (const item of node) collectFromJson(item, into, depth + 1);
     return;
@@ -106,12 +128,28 @@ function collectFromJson(node: unknown, into: AccountEntry[], depth = 0) {
   if (typeof node !== "object") return;
   const obj = node as Record<string, unknown>;
   const direct = toAccount(obj);
-  if (direct && (obj.string_list_data || obj.href || obj.username || obj.title || obj.value)) {
+  if (direct && (obj.string_list_data || obj.label_values || obj.href || obj.username || obj.title || obj.value)) {
     into.push(direct);
   }
   for (const value of Object.values(obj)) {
     if (value && typeof value === "object") collectFromJson(value, into, depth + 1);
   }
+}
+
+function scrapeLoose(text: string): AccountEntry[] {
+  const found: AccountEntry[] = [];
+  const titleRe = /"title"\s*:\s*"([^"\\]{1,64})"/g;
+  let match: RegExpExecArray | null;
+  while ((match = titleRe.exec(text))) {
+    const username = normalizeHandle(match[1] ?? "");
+    if (username) found.push({ username });
+  }
+  const hrefRe = /instagram\.com\/(?:_u\/)?([A-Za-z0-9._]{1,30})/gi;
+  while ((match = hrefRe.exec(text))) {
+    const username = normalizeHandle(match[1] ?? "");
+    if (username) found.push({ username });
+  }
+  return dedupe(found);
 }
 
 function parseJson(text: string): AccountEntry[] {
@@ -121,11 +159,12 @@ function parseJson(text: string): AccountEntry[] {
   try {
     parsed = JSON.parse(cleaned);
   } catch {
-    return [];
+    return scrapeLoose(cleaned);
   }
   const found: AccountEntry[] = [];
   collectFromJson(parsed, found);
-  return dedupe(found);
+  const accounts = dedupe(found);
+  return accounts.length > 0 ? accounts : scrapeLoose(cleaned);
 }
 
 function parseHtml(html: string): AccountEntry[] {
@@ -135,23 +174,21 @@ function parseHtml(html: string): AccountEntry[] {
       const doc = new DOMParser().parseFromString(html, "text/html");
       doc.querySelectorAll("a[href]").forEach((anchor) => {
         const href = anchor.getAttribute("href") || "";
-        if (!/instagram\.com/i.test(href) && !href.startsWith("/")) return;
+        if (!/instagram\.com/i.test(href) && !href.includes("_u/") && !href.startsWith("/")) return;
         const text = normalizeHandle(anchor.textContent || "");
         const fromHref = usernameFromHref(href);
         const username = text || fromHref;
         if (username) found.push({ username });
       });
+      doc.querySelectorAll("h1, h2").forEach((heading) => {
+        const username = normalizeHandle(heading.textContent || "");
+        if (username && username !== "following" && username !== "followers") found.push({ username });
+      });
     } catch {
       /* regex below */
     }
   }
-  const re = /instagram\.com\/(?:_u\/)?([A-Za-z0-9._]{1,30})/gi;
-  let match: RegExpExecArray | null;
-  while ((match = re.exec(html))) {
-    const username = normalizeHandle(match[1] ?? "");
-    if (username) found.push({ username });
-  }
-  return dedupe(found);
+  return dedupe(found.concat(scrapeLoose(html)));
 }
 
 /** Use the file name only. The parent folder is named followers_and_following for every list. */
@@ -173,41 +210,50 @@ function classifyName(path: string): Bucket | null {
   return null;
 }
 
-function kindFromText(text: string, fallback: Bucket): Bucket {
-  const head = text.slice(0, 4000).toLowerCase();
+function kindFromText(text: string, fallback: Bucket | null): Bucket | null {
+  const head = text.slice(0, 8000).toLowerCase();
   if (head.includes("relationships_follow_requests") || head.includes("follow_requests_sent")) return "pending";
   if (head.includes("relationships_following")) return "following";
   if (head.includes("relationships_followers")) return "followers";
   return fallback;
 }
 
+function skipPath(path: string): boolean {
+  const lower = path.toLowerCase();
+  return /\/(media|messages|stories|ads|inbox)\//.test(lower) || /\.(jpe?g|png|mp4|webp|heic|mov)$/.test(lower);
+}
+
 function accountsFrom(name: string, text: string): AccountEntry[] {
   const lower = name.toLowerCase();
-  if (lower.endsWith(".html") || lower.endsWith(".htm") || text.trim().startsWith("<")) return parseHtml(text);
+  const trimmed = text.trim();
+  if (lower.endsWith(".html") || lower.endsWith(".htm") || trimmed.startsWith("<")) return parseHtml(text);
   return parseJson(text);
 }
 
-async function extractFromZip(file: File): Promise<{
-  followers: AccountEntry[];
-  following: AccountEntry[];
-  pending: AccountEntry[];
-  filesRead: string[];
-  error?: ParseError;
-}> {
+function isZipFile(file: File): boolean {
+  const name = file.name.toLowerCase();
+  return name.endsWith(".zip") || file.type === "application/zip" || file.type === "application/x-zip-compressed";
+}
+
+async function extractFromZip(file: File): Promise<ExtractedLists> {
   let zip: JSZip;
   try {
     zip = await JSZip.loadAsync(file);
   } catch {
-    return {
-      followers: [],
-      following: [],
-      pending: [],
-      filesRead: [],
-      error: {
-        code: "INVALID_ZIP",
-        message: "Could not read that ZIP. Download the export again from the Instagram email and drop the .zip.",
-      },
-    };
+    try {
+      zip = await JSZip.loadAsync(await file.arrayBuffer());
+    } catch {
+      return {
+        followers: [],
+        following: [],
+        pending: [],
+        filesRead: [],
+        error: {
+          code: "INVALID_ZIP",
+          message: "Could not read that ZIP. Download the export again from the Instagram email and drop the .zip.",
+        },
+      };
+    }
   }
 
   const buckets: Record<Bucket, AccountEntry[]> = { followers: [], following: [], pending: [] };
@@ -215,102 +261,136 @@ async function extractFromZip(file: File): Promise<{
 
   for (const name of Object.keys(zip.files)) {
     const entry = zip.files[name];
-    if (!entry || entry.dir) continue;
+    if (!entry || entry.dir || skipPath(name)) continue;
+    const lower = name.toLowerCase();
+    if (!/\.(json|html?)$/.test(lower)) continue;
     const named = classifyName(name);
-    if (!named) continue;
+    if (
+      !named &&
+      !/follow/.test(lower) &&
+      !lower.endsWith(".html") &&
+      !lower.endsWith(".htm")
+    ) {
+      continue;
+    }
+
     let text = "";
     try {
       text = await entry.async("text");
     } catch {
+      filesRead.push(`${name.split("/").pop()} → unreadable`);
       continue;
     }
     if (!text.trim()) continue;
+
     const kind = kindFromText(text, named);
+    if (!kind) continue;
     const accounts = accountsFrom(name, text);
-    if (!accounts.length) continue;
-    buckets[kind] = buckets[kind].concat(accounts);
-    filesRead.push(`${name.split("/").pop()} (${accounts.length})`);
+    filesRead.push(`${name.split("/").pop()} → ${kind} (${accounts.length})`);
+    if (accounts.length) buckets[kind] = buckets[kind].concat(accounts);
   }
 
-  const followers = dedupe(buckets.followers);
-  const following = dedupe(buckets.following);
-  const pending = dedupe(buckets.pending);
-
-  if (followers.length === 0 && following.length === 0) {
-    return {
-      followers,
-      following,
-      pending,
-      filesRead,
-      error: {
-        code: "NO_FOLLOWERS",
-        message:
-          "No followers or following list was in that ZIP. Export Followers and following, All time, as JSON or HTML.",
-        details: filesRead.length ? `Read: ${filesRead.join(", ")}` : undefined,
-      },
-    };
-  }
-
-  return { followers, following, pending, filesRead };
+  return {
+    followers: dedupe(buckets.followers),
+    following: dedupe(buckets.following),
+    pending: dedupe(buckets.pending),
+    filesRead,
+  };
 }
 
-async function extractLoose(file: File): Promise<{
-  followers: AccountEntry[];
-  following: AccountEntry[];
-  pending: AccountEntry[];
-  error?: ParseError;
-}> {
+async function extractLoose(file: File): Promise<ExtractedLists> {
   const text = await file.text();
   const named = classifyName(file.name);
   const lower = file.name.toLowerCase();
-  const isJson = lower.endsWith(".json") || text.trim().startsWith("{") || text.trim().startsWith("[");
-  const isHtml = lower.endsWith(".html") || lower.endsWith(".htm") || text.includes("<html") || text.includes("instagram.com");
+  const trimmed = text.trim();
+  const isJson = lower.endsWith(".json") || trimmed.startsWith("{") || trimmed.startsWith("[");
+  const isHtml = lower.endsWith(".html") || lower.endsWith(".htm") || trimmed.startsWith("<") || text.includes("instagram.com");
 
   if (!isJson && !isHtml) {
     return {
       followers: [],
       following: [],
       pending: [],
+      filesRead: [],
       error: {
         code: "UNSUPPORTED_FORMAT",
-        message: "Use Instagram’s .zip, or a followers / following .json or .html file.",
+        message: "Use Instagram’s .zip, or the followers and following .json / .html files.",
       },
     };
   }
 
   const accounts = isHtml && !isJson ? parseHtml(text) : accountsFrom(file.name, text);
-  if (!accounts.length) {
+  const guessed =
+    named ??
+    (lower.includes("pending") || lower.includes("follow_request")
+      ? "pending"
+      : lower.includes("following") && !lower.includes("follower")
+        ? "following"
+        : lower.includes("follower")
+          ? "followers"
+          : null);
+  const kind = kindFromText(text, guessed);
+  if (!kind || !accounts.length) {
     return {
       followers: [],
       following: [],
       pending: [],
-      error: { code: "NO_FOLLOWERS", message: "That file did not contain any Instagram usernames." },
+      filesRead: kind ? [`${file.name} → ${kind} (0)`] : [],
+      error: {
+        code: "NO_FOLLOWERS",
+        message: `${file.name} did not contain a followers or following list.`,
+      },
     };
   }
 
-  const kind = kindFromText(text, named ?? (lower.includes("pending") ? "pending" : lower.includes("following") ? "following" : "followers"));
   return {
     followers: kind === "followers" ? accounts : [],
     following: kind === "following" ? accounts : [],
     pending: kind === "pending" ? accounts : [],
+    filesRead: [`${file.name} → ${kind} (${accounts.length})`],
   };
 }
 
-export async function parseExportFile(file: File): Promise<ParseOutcome> {
-  if (!file || file.size === 0) {
+export async function parseExportFile(input: File | File[]): Promise<ParseOutcome> {
+  const files = (Array.isArray(input) ? input : [input]).filter((file) => file && file.size > 0);
+  if (!files.length) {
     return { ok: false, error: { code: "EMPTY_FILE", message: "The selected file is empty." } };
   }
 
-  const isZip =
-    file.name.toLowerCase().endsWith(".zip") ||
-    file.type === "application/zip" ||
-    file.type === "application/x-zip-compressed";
+  let followers: AccountEntry[] = [];
+  let following: AccountEntry[] = [];
+  let pending: AccountEntry[] = [];
+  const filesRead: string[] = [];
+  let onlyError: ParseError | undefined;
 
-  const extracted = isZip ? await extractFromZip(file) : await extractLoose(file);
-  if (extracted.error) return { ok: false, error: extracted.error };
+  for (const file of files) {
+    const part = isZipFile(file) ? await extractFromZip(file) : await extractLoose(file);
+    filesRead.push(...part.filesRead);
+    if (part.error) {
+      onlyError = part.error;
+      continue;
+    }
+    followers = followers.concat(part.followers);
+    following = following.concat(part.following);
+    pending = pending.concat(part.pending);
+  }
 
-  return {
-    ok: true,
-    data: computeRelationships(extracted.followers, extracted.following, extracted.pending, "upload"),
-  };
+  followers = dedupe(followers);
+  following = dedupe(following);
+  pending = dedupe(pending);
+
+  if (!followers.length && !following.length) {
+    return {
+      ok: false,
+      error: onlyError ?? {
+        code: "NO_FOLLOWERS",
+        message: "No followers or following list was in that upload. Export Followers and following, All time, as JSON.",
+        details: filesRead.length ? `Read: ${filesRead.join(", ")}` : undefined,
+      },
+    };
+  }
+
+  const analysis = computeRelationships(followers, following, pending, "upload");
+  analysis.meta.filesRead = filesRead;
+  return { ok: true, data: analysis };
 }

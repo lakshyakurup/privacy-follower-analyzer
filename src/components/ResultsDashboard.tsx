@@ -18,7 +18,7 @@ const TABS: {
     id: "notFollowingBack",
     label: "Don't follow you back",
     description: "Accounts you follow that are not following you.",
-    empty: "Everyone you follow follows you back. Nice.",
+    empty: "Everyone you follow follows you back.",
     get: (r) => r.notFollowingBack,
   },
   {
@@ -83,6 +83,11 @@ export function ResultsDashboard({
   });
 
   const current = visibleTabs.find((t) => t.id === active) ?? visibleTabs[0];
+  const blocked =
+    Boolean(result.meta.warning) &&
+    (current.id === "notFollowingBack" ||
+      current.id === "youDontFollowBack" ||
+      current.id === "mutuals");
 
   const handleRememberToggle = (checked: boolean) => {
     onRememberChange(checked);
@@ -93,7 +98,6 @@ export function ResultsDashboard({
 
   return (
     <div className="space-y-6">
-      {/* Metrics strip */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
           { label: "Followers", value: result.meta.followersCount },
@@ -115,7 +119,26 @@ export function ResultsDashboard({
         ))}
       </div>
 
-      {/* Controls */}
+      <p className="text-center text-xs leading-relaxed text-zinc-500">
+        These counts come from the export file, not the live profile. Instagram’s
+        profile number updates immediately and is often a bit higher.
+      </p>
+
+      {result.meta.warning && (
+        <div
+          role="alert"
+          className="rounded-xl border border-amber-900/70 bg-amber-950/40 px-4 py-3 text-sm leading-relaxed text-amber-100"
+        >
+          {result.meta.warning}
+        </div>
+      )}
+
+      {result.meta.filesRead && result.meta.filesRead.length > 0 && (
+        <p className="text-xs leading-relaxed text-zinc-500">
+          Read from your upload: {result.meta.filesRead.join(" · ")}
+        </p>
+      )}
+
       <div className="flex flex-col gap-3 rounded-xl border border-zinc-800 bg-zinc-950/50 p-4 sm:flex-row sm:items-center sm:justify-between">
         <label className="flex cursor-pointer items-center gap-2.5 text-sm text-zinc-300">
           <input
@@ -147,12 +170,8 @@ export function ResultsDashboard({
         </div>
       </div>
 
-      {/* Tabs */}
       <div className="border-b border-zinc-800">
-        <nav
-          className="-mb-px flex gap-1 overflow-x-auto"
-          aria-label="Result categories"
-        >
+        <nav className="-mb-px flex gap-1 overflow-x-auto" aria-label="Result categories">
           {visibleTabs.map((t) => {
             const count = t.get(result).length;
             const isActive = current.id === t.id;
@@ -172,9 +191,7 @@ export function ResultsDashboard({
                 <span
                   className={cn(
                     "ml-1.5 rounded-full px-1.5 py-0.5 text-xs tabular-nums",
-                    isActive
-                      ? "bg-zinc-800 text-zinc-200"
-                      : "bg-zinc-900 text-zinc-500"
+                    isActive ? "bg-zinc-800 text-zinc-200" : "bg-zinc-900 text-zinc-500"
                   )}
                 >
                   {count}
@@ -188,18 +205,19 @@ export function ResultsDashboard({
       <ResultsTable
         title={current.label}
         description={current.description}
-        emptyMessage={current.empty}
+        emptyMessage={
+          blocked
+            ? "Not calculated. This upload did not include the list of accounts you follow."
+            : current.empty
+        }
         accounts={current.get(result)}
         showTimestamps={current.id !== "unfollowedYou"}
       />
 
       <p className="text-center text-xs text-zinc-600">
-        Analyzed at {new Date(result.meta.analyzedAt).toLocaleString()} ·
-        Source:{" "}
+        Analyzed at {new Date(result.meta.analyzedAt).toLocaleString()} · Source:{" "}
         {result.meta.source === "sample" ? "Sample data" : "Local upload"}
-        {result.meta.hasPreviousSnapshot
-          ? " · Compared with saved snapshot"
-          : ""}
+        {result.meta.hasPreviousSnapshot ? " · Compared with saved snapshot" : ""}
       </p>
     </div>
   );

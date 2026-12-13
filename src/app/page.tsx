@@ -25,12 +25,12 @@ export default function HomePage() {
     setRemember(hasSnapshot());
   }, []);
 
-  const runAnalysis = useCallback(async (file: File) => {
+  const runAnalysis = useCallback(async (files: File[]) => {
     setProcessing(true);
     setError(null);
     setResult(null);
     try {
-      const outcome = await parseExportFile(file);
+      const outcome = await parseExportFile(files);
       if (!outcome.ok) {
         setError(outcome.error);
         return;
@@ -43,6 +43,7 @@ export default function HomePage() {
         "upload",
         snap
       );
+      withDiff.meta.filesRead = outcome.data.meta.filesRead;
       setResult(withDiff);
     } catch (e) {
       setError({

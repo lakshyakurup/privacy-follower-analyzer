@@ -4,10 +4,15 @@ import { useCallback, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 interface DropzoneProps {
-  onFile: (file: File) => void;
+  onFile: (files: File[]) => void;
   onSample: () => void;
   disabled?: boolean;
   isProcessing?: boolean;
+}
+
+function takeFiles(list: FileList | null): File[] {
+  if (!list || list.length === 0) return [];
+  return Array.from(list);
 }
 
 export function Dropzone({
@@ -17,13 +22,13 @@ export function Dropzone({
   isProcessing,
 }: DropzoneProps) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const folderRef = useRef<HTMLInputElement>(null);
   const [dragOver, setDragOver] = useState(false);
 
   const handleFiles = useCallback(
-    (files: FileList | File[] | null) => {
-      if (!files || files.length === 0 || disabled || isProcessing) return;
-      const file = files[0];
-      if (file) onFile(file);
+    (files: File[]) => {
+      if (files.length === 0 || disabled || isProcessing) return;
+      onFile(files);
     },
     [onFile, disabled, isProcessing]
   );
@@ -48,7 +53,7 @@ export function Dropzone({
         onDrop={(e) => {
           e.preventDefault();
           setDragOver(false);
-          handleFiles(e.dataTransfer.files);
+          handleFiles(takeFiles(e.dataTransfer.files));
         }}
         onClick={() => !disabled && !isProcessing && inputRef.current?.click()}
         className={cn(
@@ -62,12 +67,13 @@ export function Dropzone({
         <input
           ref={inputRef}
           type="file"
+          multiple
           accept=".zip,.json,.html,application/zip,application/json,text/html"
           className="sr-only"
           onChange={(e) => {
-            const picked = e.target.files?.[0];
+            const picked = takeFiles(e.target.files);
             e.target.value = "";
-            if (picked) onFile(picked);
+            handleFiles(picked);
           }}
           disabled={disabled || isProcessing}
         />
@@ -92,7 +98,9 @@ export function Dropzone({
         <p className="text-center text-sm font-medium text-zinc-100">
           {isProcessing ? "Parsing in your browser…" : "Drop your Instagram export ZIP here"}
         </p>
-        <p className="mt-1 text-center text-xs text-zinc-500">or click to browse · JSON and HTML also work</p>
+        <p className="mt-1 text-center text-xs text-zinc-500">
+          ZIP, or both followers and following JSON / HTML files
+        </p>
       </div>
 
       <div className="flex flex-wrap items-center justify-center gap-3">
@@ -104,7 +112,32 @@ export function Dropzone({
         >
           Try with sample data
         </button>
-        <span className="text-xs text-zinc-600">No file needed · works offline</span>
+        <button
+          type="button"
+          onClick={() => {
+            const input = folderRef.current;
+            if (!input || disabled || isProcessing) return;
+            input.setAttribute("webkitdirectory", "");
+            input.setAttribute("directory", "");
+            input.click();
+          }}
+          disabled={isProcessing}
+          className="rounded-lg border border-zinc-700 bg-zinc-900 px-4 py-2 text-sm font-medium text-zinc-200 transition hover:border-zinc-500 hover:bg-zinc-800 disabled:opacity-50"
+        >
+          Choose unzipped folder
+        </button>
+        <input
+          ref={folderRef}
+          type="file"
+          multiple
+          className="sr-only"
+          onChange={(e) => {
+            const picked = takeFiles(e.target.files);
+            e.target.value = "";
+            handleFiles(picked);
+          }}
+          disabled={disabled || isProcessing}
+        />
       </div>
     </div>
   );

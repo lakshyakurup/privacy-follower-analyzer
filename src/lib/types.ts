@@ -38,6 +38,10 @@ export interface AnalysisResult {
     analyzedAt: string; // ISO
     source: "upload" | "sample";
     hasPreviousSnapshot: boolean;
+    /** Which export files were opened, with the list each one produced. */
+    filesRead?: string[];
+    /** Set when the upload cannot support a real relationship comparison. */
+    warning?: string;
   };
 }
 
