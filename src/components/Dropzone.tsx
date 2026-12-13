@@ -20,10 +20,10 @@ export function Dropzone({
   const [dragOver, setDragOver] = useState(false);
 
   const handleFiles = useCallback(
-    (files: FileList | null) => {
+    (files: FileList | File[] | null) => {
       if (!files || files.length === 0 || disabled || isProcessing) return;
       const file = files[0];
-      onFile(file);
+      if (file) onFile(file);
     },
     [onFile, disabled, isProcessing]
   );
@@ -64,41 +64,22 @@ export function Dropzone({
           type="file"
           accept=".zip,.json,.html,application/zip,application/json,text/html"
           className="sr-only"
-          onChange={(e) => handleFiles(e.target.files)}
+          onChange={(e) => {
+            const picked = e.target.files?.[0];
+            e.target.value = "";
+            if (picked) onFile(picked);
+          }}
           disabled={disabled || isProcessing}
         />
 
         <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-zinc-700 bg-zinc-900 text-zinc-300 transition group-hover:border-zinc-500">
           {isProcessing ? (
-            <svg
-              className="h-5 w-5 animate-spin"
-              viewBox="0 0 24 24"
-              fill="none"
-              aria-hidden
-            >
-              <circle
-                className="opacity-25"
-                cx="12"
-                cy="12"
-                r="10"
-                stroke="currentColor"
-                strokeWidth="3"
-              />
-              <path
-                className="opacity-75"
-                fill="currentColor"
-                d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"
-              />
+            <svg className="h-5 w-5 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden>
+              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
+              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z" />
             </svg>
           ) : (
-            <svg
-              className="h-5 w-5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={1.5}
-              aria-hidden
-            >
+            <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5} aria-hidden>
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -109,13 +90,9 @@ export function Dropzone({
         </div>
 
         <p className="text-center text-sm font-medium text-zinc-100">
-          {isProcessing
-            ? "Parsing in your browser…"
-            : "Drop your Instagram export ZIP here"}
+          {isProcessing ? "Parsing in your browser…" : "Drop your Instagram export ZIP here"}
         </p>
-        <p className="mt-1 text-center text-xs text-zinc-500">
-          or click to browse · JSON / HTML also accepted
-        </p>
+        <p className="mt-1 text-center text-xs text-zinc-500">or click to browse · JSON and HTML also work</p>
       </div>
 
       <div className="flex flex-wrap items-center justify-center gap-3">
@@ -127,9 +104,7 @@ export function Dropzone({
         >
           Try with sample data
         </button>
-        <span className="text-xs text-zinc-600">
-          No file needed · works offline
-        </span>
+        <span className="text-xs text-zinc-600">No file needed · works offline</span>
       </div>
     </div>
   );
