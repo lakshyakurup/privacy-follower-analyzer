@@ -50,7 +50,7 @@ export function ResultsTable({
   };
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4 rounded-2xl border border-[#d2d2d7] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
       <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h3 className="text-[28px] font-semibold leading-[1.14] tracking-[0.007em] text-[#1d1d1f]">
@@ -105,7 +105,7 @@ export function ResultsTable({
             : "No usernames match your filter."}
         </div>
       ) : (
-        <div className="overflow-hidden">
+        <div className="overflow-hidden rounded-xl border border-[#d2d2d7]">
           <div className="max-h-[28rem] overflow-auto">
             <table className="w-full text-left text-[14px] tracking-[-0.016em]">
               <thead className="sticky top-0 z-10 border-b border-[#d2d2d7] bg-white/95 backdrop-blur">

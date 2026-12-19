@@ -27,9 +27,12 @@ export function ExportGuide() {
       >
         How to export.
       </h2>
-      <ol className="mt-8 grid gap-10 sm:grid-cols-3 sm:gap-8">
+      <ol className="mt-6 grid gap-3 sm:grid-cols-3">
         {STEPS.map((s) => (
-          <li key={s.n}>
+          <li
+            key={s.n}
+            className="rounded-2xl border border-[#d2d2d7] bg-white px-5 py-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
+          >
             <p className="text-[12px] font-semibold tracking-[0.06em] text-[#6e6e73]">
               {s.n}
             </p>

@@ -75,7 +75,7 @@ export default function HomePage() {
     <div className="flex min-h-screen flex-col bg-white text-[#1d1d1f]">
       <Header />
 
-      <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-16 sm:px-8 sm:py-24">
+      <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-10 sm:px-8 sm:py-14">
         {!result ? (
           <div className="space-y-16">
             <div className="mx-auto max-w-[720px] space-y-4 text-center">
