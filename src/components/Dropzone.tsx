@@ -34,7 +34,7 @@ export function Dropzone({
   );
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div
         role="button"
         tabIndex={0}
@@ -57,10 +57,8 @@ export function Dropzone({
         }}
         onClick={() => !disabled && !isProcessing && inputRef.current?.click()}
         className={cn(
-          "group relative flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed px-6 py-14 transition-colors",
-          dragOver
-            ? "border-zinc-400 bg-zinc-900/80"
-            : "border-zinc-700 bg-zinc-950/40 hover:border-zinc-500 hover:bg-zinc-900/60",
+          "flex cursor-pointer flex-col items-center justify-center rounded-[28px] px-6 py-16 text-center transition-colors sm:py-20",
+          dragOver ? "bg-[#e8e8ed]" : "bg-[#f5f5f7] hover:bg-[#ececf0]",
           (disabled || isProcessing) && "pointer-events-none opacity-60"
         )}
       >
@@ -78,28 +76,18 @@ export function Dropzone({
           disabled={disabled || isProcessing}
         />
 
-        <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-zinc-700 bg-zinc-900 text-zinc-300 transition group-hover:border-zinc-500">
-          {isProcessing ? (
-            <svg className="h-5 w-5 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden>
-              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
-              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z" />
-            </svg>
-          ) : (
-            <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5} aria-hidden>
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"
-              />
-            </svg>
-          )}
-        </div>
+        {isProcessing ? (
+          <svg className="mb-4 h-6 w-6 animate-spin text-[#1d1d1f]" viewBox="0 0 24 24" fill="none" aria-hidden>
+            <circle className="opacity-20" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
+            <path className="opacity-80" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z" />
+          </svg>
+        ) : null}
 
-        <p className="text-center text-sm font-medium text-zinc-100">
-          {isProcessing ? "Parsing in your browser…" : "Drop your Instagram export ZIP here"}
+        <p className="text-[21px] font-semibold leading-[1.19] tracking-[0.011em] text-[#1d1d1f]">
+          {isProcessing ? "Reading the file." : "Drop your export."}
         </p>
-        <p className="mt-1 text-center text-xs text-zinc-500">
-          ZIP, or both followers and following JSON / HTML files
+        <p className="mt-2 max-w-sm text-[14px] leading-[1.43] tracking-[-0.016em] text-[#6e6e73]">
+          ZIP, or the followers and following JSON or HTML files.
         </p>
       </div>
 
@@ -108,9 +96,9 @@ export function Dropzone({
           type="button"
           onClick={onSample}
           disabled={isProcessing}
-          className="rounded-lg border border-zinc-700 bg-zinc-900 px-4 py-2 text-sm font-medium text-zinc-200 transition hover:border-zinc-500 hover:bg-zinc-800 disabled:opacity-50"
+          className="rounded-full bg-[#0071e3] px-[22px] py-[11px] text-[17px] leading-none tracking-[-0.022em] text-white transition hover:bg-[#0077ed] disabled:opacity-50"
         >
-          Try with sample data
+          Try sample data
         </button>
         <button
           type="button"
@@ -122,9 +110,9 @@ export function Dropzone({
             input.click();
           }}
           disabled={isProcessing}
-          className="rounded-lg border border-zinc-700 bg-zinc-900 px-4 py-2 text-sm font-medium text-zinc-200 transition hover:border-zinc-500 hover:bg-zinc-800 disabled:opacity-50"
+          className="rounded-full bg-[#f5f5f7] px-[22px] py-[11px] text-[17px] leading-none tracking-[-0.022em] text-[#1d1d1f] transition hover:bg-[#e8e8ed] disabled:opacity-50"
         >
-          Choose unzipped folder
+          Choose a folder
         </button>
         <input
           ref={folderRef}

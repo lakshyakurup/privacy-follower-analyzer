@@ -97,80 +97,77 @@ export function ResultsDashboard({
   };
 
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+    <div className="space-y-12">
+      <div className="grid grid-cols-2 gap-y-10 sm:grid-cols-4">
         {[
           { label: "Followers", value: result.meta.followersCount },
           { label: "Following", value: result.meta.followingCount },
           { label: "Mutuals", value: result.mutuals.length },
           { label: "Not back", value: result.notFollowingBack.length },
         ].map((m) => (
-          <div
-            key={m.label}
-            className="rounded-xl border border-zinc-800 bg-zinc-950/70 px-4 py-3"
-          >
-            <p className="text-xs font-medium uppercase tracking-wider text-zinc-500">
+          <div key={m.label}>
+            <p className="text-[12px] font-semibold tracking-[0.02em] text-[#6e6e73]">
               {m.label}
             </p>
-            <p className="mt-1 text-2xl font-semibold tabular-nums text-zinc-100">
+            <p className="mt-1 text-[40px] font-semibold leading-none tracking-[-0.02em] text-[#1d1d1f] tabular-nums sm:text-[48px]">
               {m.value.toLocaleString()}
             </p>
           </div>
         ))}
       </div>
 
-      <p className="text-center text-xs leading-relaxed text-zinc-500">
+      <p className="max-w-2xl text-[14px] leading-[1.43] tracking-[-0.016em] text-[#6e6e73]">
         These counts are whoever is inside the export, not the number on your Instagram profile.
       </p>
 
       {result.meta.warning && (
         <div
           role="alert"
-          className="rounded-xl border border-amber-900/70 bg-amber-950/40 px-4 py-3 text-sm leading-relaxed text-amber-100"
+          className="rounded-2xl bg-[#f5f5f7] px-5 py-4 text-[14px] leading-[1.47] tracking-[-0.016em] text-[#1d1d1f]"
         >
           {result.meta.warning}
         </div>
       )}
 
       {result.meta.filesRead && result.meta.filesRead.length > 0 && (
-        <p className="text-xs leading-relaxed text-zinc-500">
+        <p className="text-[12px] leading-[1.4] tracking-[-0.01em] text-[#6e6e73]">
           Read from your upload: {result.meta.filesRead.join(" · ")}
         </p>
       )}
 
-      <div className="flex flex-col gap-3 rounded-xl border border-zinc-800 bg-zinc-950/50 p-4 sm:flex-row sm:items-center sm:justify-between">
-        <label className="flex cursor-pointer items-center gap-2.5 text-sm text-zinc-300">
+      <div className="flex flex-col gap-4 border-y border-[#d2d2d7] py-5 sm:flex-row sm:items-center sm:justify-between">
+        <label className="flex cursor-pointer items-center gap-3 text-[14px] tracking-[-0.016em] text-[#1d1d1f]">
           <input
             type="checkbox"
             checked={remember}
             onChange={(e) => handleRememberToggle(e.target.checked)}
-            className="h-4 w-4 rounded border-zinc-600 bg-zinc-900 text-zinc-100 focus:ring-zinc-500"
+            className="h-4 w-4 rounded border-[#d2d2d7] accent-[#0071e3]"
           />
-          Remember results on this device for future comparisons
+          Remember results on this device
         </label>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-4">
           <button
             type="button"
             onClick={() => {
               clearSnapshot();
               onClearSaved();
             }}
-            className="rounded-lg border border-zinc-700 px-3 py-1.5 text-xs font-medium text-zinc-400 transition hover:border-zinc-500 hover:text-zinc-200"
+            className="text-[14px] text-[#0066cc] hover:underline"
           >
             Clear saved data
           </button>
           <button
             type="button"
             onClick={onReset}
-            className="rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-zinc-500"
+            className="rounded-full bg-[#0071e3] px-4 py-2 text-[14px] text-white hover:bg-[#0077ed]"
           >
             Analyze another export
           </button>
         </div>
       </div>
 
-      <div className="border-b border-zinc-800">
-        <nav className="-mb-px flex gap-1 overflow-x-auto" aria-label="Result categories">
+      <div className="border-b border-[#d2d2d7]">
+        <nav className="-mb-px flex gap-6 overflow-x-auto" aria-label="Result categories">
           {visibleTabs.map((t) => {
             const count = t.get(result).length;
             const isActive = current.id === t.id;
@@ -180,21 +177,14 @@ export function ResultsDashboard({
                 type="button"
                 onClick={() => setActive(t.id)}
                 className={cn(
-                  "whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition",
+                  "whitespace-nowrap border-b-2 pb-3 text-[14px] tracking-[-0.016em] transition",
                   isActive
-                    ? "border-zinc-100 text-zinc-100"
-                    : "border-transparent text-zinc-500 hover:border-zinc-600 hover:text-zinc-300"
+                    ? "border-[#1d1d1f] font-semibold text-[#1d1d1f]"
+                    : "border-transparent text-[#6e6e73] hover:text-[#1d1d1f]"
                 )}
               >
                 {t.label}
-                <span
-                  className={cn(
-                    "ml-1.5 rounded-full px-1.5 py-0.5 text-xs tabular-nums",
-                    isActive ? "bg-zinc-800 text-zinc-200" : "bg-zinc-900 text-zinc-500"
-                  )}
-                >
-                  {count}
-                </span>
+                <span className="ml-1.5 tabular-nums text-[#6e6e73]">{count}</span>
               </button>
             );
           })}
@@ -213,8 +203,8 @@ export function ResultsDashboard({
         showTimestamps={current.id !== "unfollowedYou"}
       />
 
-      <p className="text-center text-xs text-zinc-600">
-        Analyzed at {new Date(result.meta.analyzedAt).toLocaleString()} · Source:{" "}
+      <p className="text-[12px] tracking-[-0.01em] text-[#6e6e73]">
+        Analyzed {new Date(result.meta.analyzedAt).toLocaleString()} ·{" "}
         {result.meta.source === "sample" ? "Sample data" : "Local upload"}
         {result.meta.hasPreviousSnapshot ? " · Compared with saved snapshot" : ""}
       </p>

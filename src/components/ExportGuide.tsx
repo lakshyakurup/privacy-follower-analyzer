@@ -2,46 +2,43 @@
 
 const STEPS = [
   {
-    n: "1",
-    title: "Open Accounts Center",
-    body: "Instagram app or web → Settings → Accounts Center → Your information and permissions → Download your information.",
+    n: "01",
+    title: "Open Accounts Center.",
+    body: "Instagram → Settings → Accounts Center → Your information and permissions → Download your information.",
   },
   {
-    n: "2",
-    title: "Select Followers and following",
-    body: "Choose only “Followers and following”. Set Date range to All time and Format to JSON (HTML also works).",
+    n: "02",
+    title: "Select Followers and following.",
+    body: "Choose only that category. Set Date range to All time and Format to JSON. HTML works too.",
   },
   {
-    n: "3",
-    title: "Download & drop the ZIP",
-    body: "Request the export, wait for the email/notification, download the .zip, then drag it into the dropzone below. Nothing is uploaded.",
+    n: "03",
+    title: "Download and drop the ZIP.",
+    body: "Wait for the email, download the file, then drop it above. It never leaves this browser.",
   },
 ];
 
 export function ExportGuide() {
   return (
-    <section
-      aria-labelledby="export-guide-heading"
-      className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-5"
-    >
+    <section aria-labelledby="export-guide-heading" className="pt-4">
       <h2
         id="export-guide-heading"
-        className="mb-4 text-sm font-semibold uppercase tracking-wider text-zinc-400"
+        className="text-[21px] font-semibold leading-[1.19] tracking-[0.011em] text-[#1d1d1f]"
       >
-        How to export from Instagram
+        How to export.
       </h2>
-      <ol className="space-y-4">
+      <ol className="mt-8 grid gap-10 sm:grid-cols-3 sm:gap-8">
         {STEPS.map((s) => (
-          <li key={s.n} className="flex gap-3">
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-zinc-700 bg-zinc-900 text-xs font-bold text-zinc-200">
+          <li key={s.n}>
+            <p className="text-[12px] font-semibold tracking-[0.06em] text-[#6e6e73]">
               {s.n}
-            </span>
-            <div>
-              <p className="text-sm font-medium text-zinc-100">{s.title}</p>
-              <p className="mt-0.5 text-sm leading-relaxed text-zinc-400">
-                {s.body}
-              </p>
-            </div>
+            </p>
+            <p className="mt-2 text-[19px] font-semibold leading-[1.2] tracking-[0.012em] text-[#1d1d1f]">
+              {s.title}
+            </p>
+            <p className="mt-2 text-[14px] leading-[1.43] tracking-[-0.016em] text-[#6e6e73]">
+              {s.body}
+            </p>
           </li>
         ))}
       </ol>

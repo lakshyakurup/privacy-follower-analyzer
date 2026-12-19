@@ -53,18 +53,22 @@ export function ResultsTable({
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h3 className="text-base font-semibold text-zinc-100">{title}</h3>
-          <p className="text-sm text-zinc-500">{description}</p>
+          <h3 className="text-[28px] font-semibold leading-[1.14] tracking-[0.007em] text-[#1d1d1f]">
+            {title}
+          </h3>
+          <p className="mt-1 text-[14px] leading-[1.43] tracking-[-0.016em] text-[#6e6e73]">
+            {description}
+          </p>
         </div>
-        <div className="mt-2 flex flex-wrap items-center gap-2 sm:mt-0">
-          <span className="rounded-md border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-xs font-medium text-zinc-300">
-            {filtered.length} / {accounts.length}
+        <div className="mt-3 flex flex-wrap items-center gap-4 sm:mt-0">
+          <span className="text-[12px] tabular-nums tracking-[-0.01em] text-[#6e6e73]">
+            {filtered.length} of {accounts.length}
           </span>
           <button
             type="button"
             onClick={handleExport}
             disabled={filtered.length === 0}
-            className="rounded-md border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-zinc-500 disabled:opacity-40"
+            className="text-[14px] text-[#0066cc] hover:underline disabled:opacity-40"
           >
             Export CSV
           </button>
@@ -74,17 +78,17 @@ export function ResultsTable({
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
         <input
           type="search"
-          placeholder="Filter by username…"
+          placeholder="Filter by username"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-zinc-600 focus:outline-none focus:ring-1 focus:ring-zinc-600 sm:max-w-xs"
+          className="w-full rounded-xl bg-[#f5f5f7] px-4 py-2.5 text-[14px] tracking-[-0.016em] text-[#1d1d1f] placeholder:text-[#6e6e73] focus:outline-none focus:ring-2 focus:ring-[#0071e3] sm:max-w-xs"
         />
         <select
           value={sort}
           onChange={(e) =>
             setSort(e.target.value as "az" | "za" | "newest" | "oldest")
           }
-          className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-200 focus:border-zinc-600 focus:outline-none"
+          className="rounded-xl bg-[#f5f5f7] px-4 py-2.5 text-[14px] tracking-[-0.016em] text-[#1d1d1f] focus:outline-none focus:ring-2 focus:ring-[#0071e3]"
         >
           {SORT_OPTIONS.map((o) => (
             <option key={o.id} value={o.id}>
@@ -95,50 +99,47 @@ export function ResultsTable({
       </div>
 
       {filtered.length === 0 ? (
-        <div className="rounded-lg border border-zinc-800 bg-zinc-950/50 px-4 py-10 text-center text-sm text-zinc-500">
+        <div className="rounded-2xl bg-[#f5f5f7] px-4 py-12 text-center text-[17px] tracking-[-0.022em] text-[#6e6e73]">
           {accounts.length === 0
             ? emptyMessage
             : "No usernames match your filter."}
         </div>
       ) : (
-        <div className="overflow-hidden rounded-lg border border-zinc-800">
+        <div className="overflow-hidden">
           <div className="max-h-[28rem] overflow-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="sticky top-0 z-10 border-b border-zinc-800 bg-zinc-900/95 backdrop-blur">
+            <table className="w-full text-left text-[14px] tracking-[-0.016em]">
+              <thead className="sticky top-0 z-10 border-b border-[#d2d2d7] bg-white/95 backdrop-blur">
                 <tr>
-                  <th className="px-4 py-3 font-medium text-zinc-400">
+                  <th className="py-3 pr-4 font-normal text-[#6e6e73]">
                     Username
                   </th>
                   {showTimestamps && (
-                    <th className="hidden px-4 py-3 font-medium text-zinc-400 sm:table-cell">
+                    <th className="hidden py-3 pr-4 font-normal text-[#6e6e73] sm:table-cell">
                       Date
                     </th>
                   )}
-                  <th className="px-4 py-3 text-right font-medium text-zinc-400">
+                  <th className="py-3 text-right font-normal text-[#6e6e73]">
                     Actions
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800/80">
+              <tbody>
                 {filtered.map((a) => (
-                  <tr
-                    key={a.username}
-                    className="bg-zinc-950/40 transition hover:bg-zinc-900/60"
-                  >
-                    <td className="px-4 py-2.5 font-medium text-zinc-100">
+                  <tr key={a.username} className="border-b border-[#d2d2d7]">
+                    <td className="py-3.5 pr-4 font-semibold text-[#1d1d1f]">
                       @{a.username}
                     </td>
                     {showTimestamps && (
-                      <td className="hidden px-4 py-2.5 text-zinc-500 sm:table-cell">
+                      <td className="hidden py-3.5 pr-4 text-[#6e6e73] sm:table-cell">
                         {formatDate(a.timestamp ?? a.date)}
                       </td>
                     )}
-                    <td className="px-4 py-2.5">
-                      <div className="flex items-center justify-end gap-2">
+                    <td className="py-3.5">
+                      <div className="flex items-center justify-end gap-4">
                         <button
                           type="button"
                           onClick={() => copyUsername(a.username)}
-                          className="rounded border border-zinc-800 px-2 py-1 text-xs text-zinc-400 transition hover:border-zinc-600 hover:text-zinc-200"
+                          className="text-[14px] text-[#0066cc] hover:underline"
                           title="Copy username"
                         >
                           Copy
@@ -147,9 +148,9 @@ export function ResultsTable({
                           href={profileUrl(a.username)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="rounded border border-zinc-700 bg-zinc-900 px-2 py-1 text-xs text-zinc-200 transition hover:border-zinc-500"
+                          className="text-[14px] text-[#0066cc] hover:underline"
                         >
-                          Profile ↗
+                          Profile
                         </a>
                       </div>
                     </td>

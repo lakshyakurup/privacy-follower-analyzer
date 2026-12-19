@@ -4,21 +4,11 @@ import { PrivacyBadge } from "./PrivacyBadge";
 
 export function Header() {
   return (
-    <header className="border-b border-zinc-800/80 bg-zinc-950/80 backdrop-blur">
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
-        <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-700 bg-zinc-900 text-sm font-bold text-zinc-100">
-            PFA
-          </div>
-          <div>
-            <h1 className="text-base font-semibold tracking-tight text-zinc-100">
-              Privacy Follower Analyzer
-            </h1>
-            <p className="text-xs text-zinc-500">
-              Instagram relationship insights · browser only
-            </p>
-          </div>
-        </div>
+    <header className="sticky top-0 z-20 border-b border-[#d2d2d7]/80 bg-white/80 backdrop-blur-xl">
+      <div className="mx-auto flex h-12 max-w-5xl items-center justify-between gap-4 px-5 sm:px-8">
+        <a href="/" className="text-[12px] font-semibold tracking-[-0.01em] text-[#1d1d1f]">
+          Privacy Follower Analyzer
+        </a>
         <PrivacyBadge className="hidden sm:inline-flex" />
       </div>
     </header>

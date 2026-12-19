@@ -72,21 +72,20 @@ export default function HomePage() {
   }, []);
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#09090b] text-zinc-100">
+    <div className="flex min-h-screen flex-col bg-white text-[#1d1d1f]">
       <Header />
 
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6 sm:py-12">
+      <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-16 sm:px-8 sm:py-24">
         {!result ? (
-          <div className="space-y-10">
-            <div className="space-y-4 text-center">
+          <div className="space-y-16">
+            <div className="mx-auto max-w-[720px] space-y-4 text-center">
               <PrivacyBadge className="sm:hidden" />
-              <h2 className="text-2xl font-semibold tracking-tight text-zinc-50 sm:text-3xl">
-                Know who follows you back
+              <h2 className="text-[40px] font-semibold leading-[1.07] tracking-[-0.015em] text-[#1d1d1f] sm:text-[56px]">
+                Know who follows you back.
               </h2>
-              <p className="mx-auto max-w-xl text-sm leading-relaxed text-zinc-400 sm:text-base">
-                Upload your Instagram data export. Everything is parsed{" "}
-                <span className="text-zinc-200">locally in your browser</span>.
-                No accounts, no servers, no tracking.
+              <p className="mx-auto max-w-[560px] text-[19px] leading-[1.42] tracking-[0.012em] text-[#6e6e73] sm:text-[21px]">
+                Drop your Instagram export. It is read on this device.
+                Nothing is uploaded.
               </p>
             </div>
 
@@ -99,11 +98,11 @@ export default function HomePage() {
             {error && (
               <div
                 role="alert"
-                className="rounded-xl border border-red-900/60 bg-red-950/40 px-4 py-3 text-sm text-red-200"
+                className="rounded-2xl bg-[#f5f5f7] px-5 py-4 text-[14px] leading-[1.43] text-[#1d1d1f]"
               >
-                <p className="font-medium">{error.message}</p>
+                <p className="font-semibold">{error.message}</p>
                 {error.details && (
-                  <p className="mt-1 text-xs text-red-300/80">{error.details}</p>
+                  <p className="mt-1 text-[#6e6e73]">{error.details}</p>
                 )}
               </div>
             )}
@@ -111,9 +110,9 @@ export default function HomePage() {
             <ExportGuide />
 
             {hasSaved && (
-              <p className="text-center text-xs text-zinc-500">
+              <p className="text-center text-[12px] leading-[1.3] tracking-[-0.01em] text-[#6e6e73]">
                 A previous snapshot is saved on this device. New analyses will
-                show Unfollowed you / New followers deltas.
+                show who unfollowed you and who is new.
               </p>
             )}
           </div>
