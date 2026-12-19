@@ -57,8 +57,8 @@ export function Dropzone({
         }}
         onClick={() => !disabled && !isProcessing && inputRef.current?.click()}
         className={cn(
-          "flex cursor-pointer flex-col items-center justify-center rounded-[28px] px-6 py-16 text-center transition-colors sm:py-20",
-          dragOver ? "bg-[#e8e8ed]" : "bg-[#f5f5f7] hover:bg-[#ececf0]",
+          "flex cursor-pointer flex-col items-center justify-center rounded-lg border border-[#E5E5EA] bg-[#F5F5F7] px-6 py-14 text-center transition-colors",
+          dragOver && "bg-[#EFEFF2]",
           (disabled || isProcessing) && "pointer-events-none opacity-60"
         )}
       >
@@ -77,16 +77,16 @@ export function Dropzone({
         />
 
         {isProcessing ? (
-          <svg className="mb-4 h-6 w-6 animate-spin text-[#1d1d1f]" viewBox="0 0 24 24" fill="none" aria-hidden>
+          <svg className="mb-4 h-6 w-6 animate-spin text-[#111111]" viewBox="0 0 24 24" fill="none" aria-hidden>
             <circle className="opacity-20" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
             <path className="opacity-80" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z" />
           </svg>
         ) : null}
 
-        <p className="text-[21px] font-semibold leading-[1.19] tracking-[0.011em] text-[#1d1d1f]">
+        <p className="text-[21px] font-semibold tracking-[-0.03em] text-[#111111]">
           {isProcessing ? "Reading the file." : "Drop your export."}
         </p>
-        <p className="mt-2 max-w-sm text-[14px] leading-[1.43] tracking-[-0.016em] text-[#6e6e73]">
+        <p className="mt-2 max-w-sm text-[14px] text-[#6E6E73]">
           ZIP, or the followers and following JSON or HTML files.
         </p>
       </div>
@@ -96,7 +96,7 @@ export function Dropzone({
           type="button"
           onClick={onSample}
           disabled={isProcessing}
-          className="rounded-full bg-[#0071e3] px-[22px] py-[11px] text-[17px] leading-none tracking-[-0.022em] text-white transition hover:bg-[#0077ed] disabled:opacity-50"
+          className="rounded-full bg-[#111111] px-5 py-2.5 text-[15px] text-white hover:bg-black disabled:opacity-50"
         >
           Try sample data
         </button>
@@ -110,7 +110,7 @@ export function Dropzone({
             input.click();
           }}
           disabled={isProcessing}
-          className="rounded-full bg-[#f5f5f7] px-[22px] py-[11px] text-[17px] leading-none tracking-[-0.022em] text-[#1d1d1f] transition hover:bg-[#e8e8ed] disabled:opacity-50"
+          className="rounded-full border border-[#E5E5EA] px-5 py-2.5 text-[15px] text-[#111111] hover:bg-[#F5F5F7] disabled:opacity-50"
         >
           Choose a folder
         </button>

@@ -1,5 +1,12 @@
 import type { Metadata } from "next";
+import { Inter } from "next/font/google";
 import "./globals.css";
+
+const inter = Inter({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-inter",
+});
 
 export const metadata: Metadata = {
   title: "Privacy Follower Analyzer",
@@ -28,8 +35,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="h-full antialiased">
-      <body className="min-h-full flex flex-col bg-white text-[#1d1d1f]">
+    <html lang="en" className={`${inter.variable} h-full antialiased`}>
+      <body className={`${inter.className} flex min-h-full flex-col bg-white text-[#111111]`}>
         {children}
       </body>
     </html>

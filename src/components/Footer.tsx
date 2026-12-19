@@ -1,26 +1,23 @@
 export function Footer() {
   return (
-    <footer className="mt-auto bg-[#f5f5f7]">
-      <div className="mx-auto max-w-5xl px-5 py-10 text-[12px] leading-[1.3] tracking-[-0.01em] text-[#6e6e73] sm:px-8">
-        <p>
-          This project is independent and is not affiliated with, endorsed by,
-          or associated with Instagram or Meta Platforms, Inc.
+    <footer className="mt-auto border-t border-[#E5E5EA]">
+      <div className="mx-auto flex max-w-[1120px] flex-col gap-2 px-5 py-8 text-[12px] leading-[1.4] text-[#8E8E93] sm:flex-row sm:items-center sm:justify-between sm:px-8">
+        <p className="max-w-3xl">
+          Independent project. Not affiliated with, endorsed by, or associated
+          with Instagram or Meta Platforms, Inc. Processing stays in this
+          browser. Your data never leaves this device.
         </p>
-        <p className="mt-2">
-          All processing happens entirely in your browser. Your data never
-          leaves your device.
-        </p>
-        <p className="mt-4">
+        <p className="shrink-0">
           <a
             href="https://github.com/lakshyakurup/privacy-follower-analyzer"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[#424245] underline-offset-2 hover:underline"
+            className="text-[#111111] hover:underline"
           >
-            View source on GitHub
+            GitHub
           </a>
-          <span className="px-2 text-[#d2d2d7]">|</span>
-          MIT License
+          <span className="px-2 text-[#E5E5EA]">/</span>
+          MIT
         </p>
       </div>
     </footer>

@@ -50,115 +50,120 @@ export function ResultsTable({
   };
 
   return (
-    <div className="flex flex-col gap-4 rounded-2xl border border-[#d2d2d7] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
-      <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+    <div className="flex flex-col">
+      <div className="flex flex-col gap-4 border-b border-[#E5E5EA] pb-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h3 className="text-[28px] font-semibold leading-[1.14] tracking-[0.007em] text-[#1d1d1f]">
+          <h3 className="text-[22px] font-semibold tracking-[-0.03em] text-[#111111]">
             {title}
           </h3>
-          <p className="mt-1 text-[14px] leading-[1.43] tracking-[-0.016em] text-[#6e6e73]">
-            {description}
-          </p>
+          <p className="mt-1 text-[13px] text-[#6E6E73]">{description}</p>
         </div>
-        <div className="mt-3 flex flex-wrap items-center gap-4 sm:mt-0">
-          <span className="text-[12px] tabular-nums tracking-[-0.01em] text-[#6e6e73]">
+        <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+          <span className="text-[12px] tabular-nums text-[#8E8E93]" aria-live="polite">
             {filtered.length} of {accounts.length}
           </span>
+          <input
+            type="search"
+            placeholder="Filter username..."
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            className="h-9 w-full rounded-lg border border-[#E5E5EA] bg-white px-3 text-[13px] text-[#111111] placeholder:text-[#8E8E93] sm:w-[220px] sm:max-w-[320px]"
+          />
+          <select
+            value={sort}
+            aria-label="Sort"
+            onChange={(e) =>
+              setSort(e.target.value as "az" | "za" | "newest" | "oldest")
+            }
+            className="h-9 rounded-lg border border-[#E5E5EA] bg-white px-2 text-[13px] text-[#111111]"
+          >
+            {SORT_OPTIONS.map((o) => (
+              <option key={o.id} value={o.id}>
+                {o.label}
+              </option>
+            ))}
+          </select>
           <button
             type="button"
             onClick={handleExport}
             disabled={filtered.length === 0}
-            className="text-[14px] text-[#0066cc] hover:underline disabled:opacity-40"
+            className="h-9 rounded-full border border-[#E5E5EA] px-3.5 text-[13px] text-[#111111] hover:bg-[#F5F5F7] disabled:opacity-40"
           >
             Export CSV
           </button>
         </div>
       </div>
 
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-        <input
-          type="search"
-          placeholder="Filter by username"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          className="w-full rounded-xl bg-[#f5f5f7] px-4 py-2.5 text-[14px] tracking-[-0.016em] text-[#1d1d1f] placeholder:text-[#6e6e73] focus:outline-none focus:ring-2 focus:ring-[#0071e3] sm:max-w-xs"
-        />
-        <select
-          value={sort}
-          onChange={(e) =>
-            setSort(e.target.value as "az" | "za" | "newest" | "oldest")
-          }
-          className="rounded-xl bg-[#f5f5f7] px-4 py-2.5 text-[14px] tracking-[-0.016em] text-[#1d1d1f] focus:outline-none focus:ring-2 focus:ring-[#0071e3]"
-        >
-          {SORT_OPTIONS.map((o) => (
-            <option key={o.id} value={o.id}>
-              {o.label}
-            </option>
-          ))}
-        </select>
-      </div>
-
       {filtered.length === 0 ? (
-        <div className="rounded-2xl bg-[#f5f5f7] px-4 py-12 text-center text-[17px] tracking-[-0.022em] text-[#6e6e73]">
-          {accounts.length === 0
-            ? emptyMessage
-            : "No usernames match your filter."}
+        <div className="py-16 text-center">
+          <p className="text-[15px] text-[#6E6E73]">
+            {accounts.length === 0 ? emptyMessage : "No usernames match your filter."}
+          </p>
+          {accounts.length > 0 && query && (
+            <button
+              type="button"
+              onClick={() => setQuery("")}
+              className="mt-4 rounded-full bg-[#111111] px-4 py-2 text-[13px] text-white"
+            >
+              Reset filter
+            </button>
+          )}
         </div>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-[#d2d2d7]">
-          <div className="max-h-[28rem] overflow-auto">
-            <table className="w-full text-left text-[14px] tracking-[-0.016em]">
-              <thead className="sticky top-0 z-10 border-b border-[#d2d2d7] bg-white/95 backdrop-blur">
-                <tr>
-                  <th className="py-3 pr-4 font-normal text-[#6e6e73]">
-                    Username
-                  </th>
-                  {showTimestamps && (
-                    <th className="hidden py-3 pr-4 font-normal text-[#6e6e73] sm:table-cell">
-                      Date
-                    </th>
-                  )}
-                  <th className="py-3 text-right font-normal text-[#6e6e73]">
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {filtered.map((a) => (
-                  <tr key={a.username} className="border-b border-[#d2d2d7]">
-                    <td className="py-3.5 pr-4 font-semibold text-[#1d1d1f]">
-                      @{a.username}
-                    </td>
+        <div className="max-h-[32rem] overflow-auto">
+          <table className="w-full text-left text-[14px]">
+            <thead className="sticky top-0 z-10 bg-white">
+              <tr className="border-b border-[#E5E5EA] text-[12px] font-medium text-[#8E8E93]">
+                <th className="py-3 pr-4 font-medium">Account</th>
+                {showTimestamps && (
+                  <th className="hidden py-3 pr-4 font-medium sm:table-cell">Date</th>
+                )}
+                <th className="py-3 text-right font-medium">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.map((a) => (
+                <tr key={a.username} className="border-b border-[#E5E5EA] hover:bg-[#F5F5F7]">
+                  <td className="h-14 pr-4">
+                    <span className="font-medium tracking-[-0.01em] text-[#111111]">@{a.username}</span>
                     {showTimestamps && (
-                      <td className="hidden py-3.5 pr-4 text-[#6e6e73] sm:table-cell">
+                      <span className="mt-0.5 block text-[12px] tabular-nums text-[#8E8E93] sm:hidden">
                         {formatDate(a.timestamp ?? a.date)}
-                      </td>
+                      </span>
                     )}
-                    <td className="py-3.5">
-                      <div className="flex items-center justify-end gap-4">
-                        <button
-                          type="button"
-                          onClick={() => copyUsername(a.username)}
-                          className="text-[14px] text-[#0066cc] hover:underline"
-                          title="Copy username"
-                        >
-                          Copy
-                        </button>
-                        <a
-                          href={profileUrl(a.username)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-[14px] text-[#0066cc] hover:underline"
-                        >
-                          Profile
-                        </a>
-                      </div>
+                  </td>
+                  {showTimestamps && (
+                    <td className="hidden h-14 pr-4 tabular-nums text-[#6E6E73] sm:table-cell">
+                      {formatDate(a.timestamp ?? a.date)}
                     </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                  )}
+                  <td className="h-14">
+                    <div className="flex items-center justify-end gap-1">
+                      <button
+                        type="button"
+                        onClick={() => copyUsername(a.username)}
+                        className="rounded-full px-3 py-1.5 text-[13px] text-[#111111] hover:bg-white"
+                        title="Copy username"
+                      >
+                        Copy
+                      </button>
+                      <a
+                        href={profileUrl(a.username)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[13px] text-[#111111] hover:bg-white"
+                      >
+                        Profile
+                        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden>
+                          <path d="M3 9L9 3M9 3H4.5M9 3V7.5" stroke="currentColor" strokeWidth="1.2" />
+                        </svg>
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
     </div>

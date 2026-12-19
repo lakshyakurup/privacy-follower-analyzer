@@ -1,18 +1,43 @@
 "use client";
 
-import { PrivacyBadge } from "./PrivacyBadge";
+interface HeaderProps {
+  onReset?: () => void;
+  onClear?: () => void;
+}
 
-export function Header() {
+export function Header({ onReset, onClear }: HeaderProps) {
   return (
-    <header className="sticky top-0 z-20 border-b border-[#d2d2d7]/80 bg-white/80 backdrop-blur-xl">
-      <div className="mx-auto flex h-12 max-w-5xl items-center justify-between gap-4 px-5 sm:px-8">
-        <a href="/" className="flex items-center gap-2 text-[13px] font-semibold tracking-[-0.01em] text-[#1d1d1f]">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#d2d2d7] bg-[#f5f5f7] text-[10px]">
-            PFA
+    <header className="sticky top-0 z-30 h-14 border-b border-[#E5E5EA] bg-white/85 backdrop-blur-[16px]">
+      <div className="mx-auto flex h-full max-w-[1120px] items-center justify-between gap-4 px-5 sm:px-8">
+        <div className="flex min-w-0 items-center gap-3">
+          <a href="/" className="truncate text-[15px] font-semibold tracking-[-0.02em] text-[#111111]">
+            Privacy Follower Analyzer
+          </a>
+          <span className="hidden text-[12px] text-[#6E6E73] sm:inline">
+            On-device · Zero upload
           </span>
-          Privacy Follower Analyzer
-        </a>
-        <PrivacyBadge className="hidden sm:inline-flex" />
+        </div>
+        {onReset && onClear ? (
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={onClear}
+              className="rounded-full px-3 py-1.5 text-[13px] text-[#111111] hover:bg-[#F5F5F7]"
+            >
+              <span className="sm:hidden">Clear</span>
+              <span className="hidden sm:inline">Clear saved data</span>
+            </button>
+            <button
+              type="button"
+              onClick={onReset}
+              className="rounded-full bg-[#111111] px-3.5 py-1.5 text-[13px] text-white hover:bg-black"
+            >
+              Analyze another export
+            </button>
+          </div>
+        ) : (
+          <span className="text-[12px] text-[#6E6E73] sm:hidden">On-device</span>
+        )}
       </div>
     </header>
   );

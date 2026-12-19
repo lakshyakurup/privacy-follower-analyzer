@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { AnalysisResult, TabId } from "@/lib/types";
 import { ResultsTable } from "./ResultsTable";
 import { cn } from "@/lib/utils";
-import { clearSnapshot, saveSnapshot } from "@/lib/storage";
+import { saveSnapshot } from "@/lib/storage";
 import { createSnapshot } from "@/lib/diff";
 
 const TABS: {
@@ -62,16 +62,12 @@ interface ResultsDashboardProps {
   result: AnalysisResult;
   remember: boolean;
   onRememberChange: (v: boolean) => void;
-  onClearSaved: () => void;
-  onReset: () => void;
 }
 
 export function ResultsDashboard({
   result,
   remember,
   onRememberChange,
-  onClearSaved,
-  onReset,
 }: ResultsDashboardProps) {
   const [active, setActive] = useState<TabId>("notFollowingBack");
 
@@ -96,98 +92,108 @@ export function ResultsDashboard({
     }
   };
 
-  return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {[
-          { label: "Followers", value: result.meta.followersCount },
-          { label: "Following", value: result.meta.followingCount },
-          { label: "Mutuals", value: result.mutuals.length },
-          { label: "Not back", value: result.notFollowingBack.length },
-        ].map((m) => (
-          <div
-            key={m.label}
-            className="rounded-2xl border border-[#d2d2d7] bg-white px-5 py-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
-          >
-            <p className="text-[12px] font-semibold tracking-[0.02em] text-[#6e6e73]">
-              {m.label}
-            </p>
-            <p className="mt-2 text-[36px] font-semibold leading-none tracking-[-0.03em] text-[#1d1d1f] tabular-nums sm:text-[44px]">
-              {m.value.toLocaleString()}
-            </p>
-          </div>
-        ))}
-      </div>
+  const analyzed = new Date(result.meta.analyzedAt).toLocaleString();
+  const source =
+    result.meta.source === "sample" ? "Sample data" : "Uploaded export";
 
-      <p className="text-[13px] leading-[1.43] tracking-[-0.016em] text-[#6e6e73]">
-        These counts are whoever is inside the export, not the number on your Instagram profile.
-      </p>
+  return (
+    <div className="space-y-8">
+      <section aria-label="Export totals">
+        <div className="grid grid-cols-2 divide-x divide-y divide-[#E5E5EA] border-y border-[#E5E5EA] sm:grid-cols-4 sm:divide-y-0">
+          {[
+            { label: "Followers", value: result.meta.followersCount },
+            { label: "Following", value: result.meta.followingCount },
+            { label: "Mutuals", value: result.mutuals.length },
+            { label: "Not back", value: result.notFollowingBack.length },
+          ].map((m) => (
+            <div key={m.label} className="px-4 py-5 sm:px-6">
+              <p className="text-[12px] text-[#6E6E73]">{m.label}</p>
+              <p className="mt-2 text-[clamp(2.25rem,4vw,3.5rem)] font-semibold leading-none tracking-[-0.03em] text-[#111111] tabular-nums">
+                {m.value.toLocaleString()}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-[13px] text-[#6E6E73]">
+            Scoped to uploaded export · Analyzed{" "}
+            <span className="tabular-nums">{analyzed}</span> · {source}
+            {result.meta.hasPreviousSnapshot ? " · Compared with saved snapshot" : ""}
+          </p>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={remember}
+            onClick={() => handleRememberToggle(!remember)}
+            className="inline-flex items-center gap-3 self-start text-[13px] text-[#111111]"
+          >
+            <span
+              className={cn(
+                "relative h-6 w-10 shrink-0 rounded-full transition-colors",
+                remember ? "bg-[#111111]" : "bg-[#E5E5EA]"
+              )}
+            >
+              <span
+                className={cn(
+                  "absolute top-0.5 h-5 w-5 rounded-full bg-white transition-transform",
+                  remember ? "translate-x-[18px]" : "translate-x-0.5"
+                )}
+              />
+            </span>
+            Remember results on this device
+          </button>
+        </div>
+      </section>
 
       {result.meta.warning && (
-        <div
-          role="alert"
-          className="rounded-2xl border border-[#d2d2d7] bg-[#f5f5f7] px-5 py-4 text-[14px] leading-[1.47] tracking-[-0.016em] text-[#1d1d1f]"
-        >
+        <p role="alert" className="border-l-2 border-[#111111] pl-3 text-[13px] leading-relaxed text-[#111111]">
           {result.meta.warning}
-        </div>
-      )}
-
-      {result.meta.filesRead && result.meta.filesRead.length > 0 && (
-        <p className="text-[12px] leading-[1.4] tracking-[-0.01em] text-[#6e6e73]">
-          Read from your upload: {result.meta.filesRead.join(" · ")}
         </p>
       )}
 
-      <div className="flex flex-col gap-4 rounded-2xl border border-[#d2d2d7] bg-white px-5 py-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:flex-row sm:items-center sm:justify-between">
-        <label className="flex cursor-pointer items-center gap-3 text-[14px] tracking-[-0.016em] text-[#1d1d1f]">
-          <input
-            type="checkbox"
-            checked={remember}
-            onChange={(e) => handleRememberToggle(e.target.checked)}
-            className="h-4 w-4 rounded border-[#d2d2d7] accent-[#0071e3]"
-          />
-          Remember results on this device
-        </label>
-        <div className="flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            onClick={() => {
-              clearSnapshot();
-              onClearSaved();
-            }}
-            className="rounded-full border border-[#d2d2d7] bg-white px-4 py-2 text-[14px] text-[#1d1d1f] hover:bg-[#f5f5f7]"
-          >
-            Clear saved data
-          </button>
-          <button
-            type="button"
-            onClick={onReset}
-            className="rounded-full bg-[#0071e3] px-4 py-2 text-[14px] text-white hover:bg-[#0077ed]"
-          >
-            Analyze another export
-          </button>
-        </div>
-      </div>
+      {result.meta.filesRead && result.meta.filesRead.length > 0 && (
+        <p className="text-[12px] leading-relaxed text-[#8E8E93]">
+          {result.meta.filesRead.join(" · ")}
+        </p>
+      )}
 
-      <div className="overflow-x-auto rounded-2xl bg-[#f5f5f7] p-1">
-        <nav className="flex min-w-max gap-1" aria-label="Result categories">
-          {visibleTabs.map((t) => {
+      <div className="-mx-5 overflow-x-auto px-5 snap-x sm:mx-0 sm:px-0">
+        <nav className="flex w-max gap-2" role="tablist" aria-label="Result categories">
+          {visibleTabs.map((t, index) => {
             const count = t.get(result).length;
             const isActive = current.id === t.id;
             return (
               <button
                 key={t.id}
+                id={`tab-${t.id}`}
                 type="button"
+                role="tab"
+                aria-selected={isActive}
+                tabIndex={isActive ? 0 : -1}
                 onClick={() => setActive(t.id)}
+                onKeyDown={(e) => {
+                  if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+                  e.preventDefault();
+                  const next =
+                    e.key === "ArrowRight"
+                      ? (index + 1) % visibleTabs.length
+                      : (index - 1 + visibleTabs.length) % visibleTabs.length;
+                  const id = visibleTabs[next].id;
+                  setActive(id);
+                  document.getElementById(`tab-${id}`)?.focus();
+                }}
                 className={cn(
-                  "whitespace-nowrap rounded-xl px-3 py-2 text-[13px] tracking-[-0.016em] transition",
+                  "snap-start whitespace-nowrap rounded-full px-3.5 py-2 text-[13px] transition-colors",
                   isActive
-                    ? "bg-white font-semibold text-[#1d1d1f] shadow-[0_1px_2px_rgba(0,0,0,0.06)]"
-                    : "text-[#6e6e73] hover:text-[#1d1d1f]"
+                    ? "bg-[#111111] font-medium text-white"
+                    : "text-[#6E6E73] hover:text-[#111111]"
                 )}
               >
                 {t.label}
-                <span className="ml-1.5 tabular-nums text-[#6e6e73]">{count}</span>
+                <span className={cn("ml-1.5 tabular-nums", isActive ? "text-white/70" : "text-[#8E8E93]")}>
+                  {count}
+                </span>
               </button>
             );
           })}
@@ -205,12 +211,6 @@ export function ResultsDashboard({
         accounts={current.get(result)}
         showTimestamps={current.id !== "unfollowedYou"}
       />
-
-      <p className="text-[12px] tracking-[-0.01em] text-[#6e6e73]">
-        Analyzed {new Date(result.meta.analyzedAt).toLocaleString()} ·{" "}
-        {result.meta.source === "sample" ? "Sample data" : "Local upload"}
-        {result.meta.hasPreviousSnapshot ? " · Compared with saved snapshot" : ""}
-      </p>
     </div>
   );
 }

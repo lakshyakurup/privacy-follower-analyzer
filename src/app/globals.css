@@ -2,17 +2,19 @@
 
 :root {
   --background: #ffffff;
-  --foreground: #1d1d1f;
+  --foreground: #111111;
+  --ink: #111111;
   --muted: #6e6e73;
-  --line: #d2d2d7;
+  --meta: #8e8e93;
+  --line: #e5e5ea;
   --canvas: #f5f5f7;
-  --blue: #0071e3;
+  --accent: #0a84ff;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: "SF Pro Text", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
 html {
@@ -21,29 +23,24 @@ html {
 
 body {
   background: #ffffff;
-  color: #1d1d1f;
-  font-family: "SF Pro Text", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
-  font-size: 17px;
-  line-height: 1.47059;
-  letter-spacing: -0.022em;
+  color: #111111;
+  font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+  letter-spacing: -0.011em;
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-h1,
-h2,
-h3,
-.display {
-  font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
-  letter-spacing: -0.015em;
-  font-weight: 600;
-  color: #1d1d1f;
+:focus-visible {
+  outline: 2px solid #111111;
+  outline-offset: 2px;
 }
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: #d2d2d7 transparent;
+  scrollbar-color: #e5e5ea transparent;
 }
 
 *::-webkit-scrollbar {
@@ -52,7 +49,7 @@ h3,
 }
 
 *::-webkit-scrollbar-thumb {
-  background: #d2d2d7;
+  background: #e5e5ea;
   border-radius: 999px;
 }
 

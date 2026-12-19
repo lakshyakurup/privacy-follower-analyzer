@@ -6,7 +6,6 @@ import { Footer } from "@/components/Footer";
 import { Dropzone } from "@/components/Dropzone";
 import { ExportGuide } from "@/components/ExportGuide";
 import { ResultsDashboard } from "@/components/ResultsDashboard";
-import { PrivacyBadge } from "@/components/PrivacyBadge";
 import { parseExportFile } from "@/lib/parser";
 import { getSampleAnalysis } from "@/lib/sampleData";
 import { computeRelationships } from "@/lib/diff";
@@ -72,20 +71,29 @@ export default function HomePage() {
   }, []);
 
   return (
-    <div className="flex min-h-screen flex-col bg-white text-[#1d1d1f]">
-      <Header />
+    <div className="flex min-h-screen flex-col bg-white text-[#111111]">
+      <Header
+        onReset={result ? reset : undefined}
+        onClear={
+          result
+            ? () => {
+                clearSnapshot();
+                setHasSaved(false);
+                setRemember(false);
+              }
+            : undefined
+        }
+      />
 
-      <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-10 sm:px-8 sm:py-14">
+      <main className="mx-auto w-full max-w-[1120px] flex-1 px-5 py-8 sm:px-8 sm:py-10">
         {!result ? (
-          <div className="space-y-16">
-            <div className="mx-auto max-w-[720px] space-y-4 text-center">
-              <PrivacyBadge className="sm:hidden" />
-              <h2 className="text-[40px] font-semibold leading-[1.07] tracking-[-0.015em] text-[#1d1d1f] sm:text-[56px]">
+          <div className="space-y-12">
+            <div className="max-w-[680px] space-y-3">
+              <h2 className="text-[40px] font-semibold leading-[1.05] tracking-[-0.03em] text-[#111111] sm:text-[56px]">
                 Know who follows you back.
               </h2>
-              <p className="mx-auto max-w-[560px] text-[19px] leading-[1.42] tracking-[0.012em] text-[#6e6e73] sm:text-[21px]">
-                Drop your Instagram export. It is read on this device.
-                Nothing is uploaded.
+              <p className="max-w-[480px] text-[17px] leading-[1.4] text-[#6E6E73]">
+                Drop your Instagram export. It is read on this device. Nothing is uploaded.
               </p>
             </div>
 
@@ -96,23 +104,17 @@ export default function HomePage() {
             />
 
             {error && (
-              <div
-                role="alert"
-                className="rounded-2xl bg-[#f5f5f7] px-5 py-4 text-[14px] leading-[1.43] text-[#1d1d1f]"
-              >
-                <p className="font-semibold">{error.message}</p>
-                {error.details && (
-                  <p className="mt-1 text-[#6e6e73]">{error.details}</p>
-                )}
+              <div role="alert" className="border-y border-[#E5E5EA] py-4 text-[14px] text-[#111111]">
+                <p className="font-medium">{error.message}</p>
+                {error.details && <p className="mt-1 text-[#6E6E73]">{error.details}</p>}
               </div>
             )}
 
             <ExportGuide />
 
             {hasSaved && (
-              <p className="text-center text-[12px] leading-[1.3] tracking-[-0.01em] text-[#6e6e73]">
-                A previous snapshot is saved on this device. New analyses will
-                show who unfollowed you and who is new.
+              <p className="text-[12px] text-[#8E8E93]">
+                A previous snapshot is saved on this device. New analyses will show who unfollowed you and who is new.
               </p>
             )}
           </div>
@@ -121,12 +123,6 @@ export default function HomePage() {
             result={result}
             remember={remember}
             onRememberChange={setRemember}
-            onClearSaved={() => {
-              clearSnapshot();
-              setHasSaved(false);
-              setRemember(false);
-            }}
-            onReset={reset}
           />
         )}
       </main>
