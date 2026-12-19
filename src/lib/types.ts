@@ -40,8 +40,10 @@ export interface AnalysisResult {
     hasPreviousSnapshot: boolean;
     /** Which export files were opened, with the list each one produced. */
     filesRead?: string[];
-    /** Set when the upload cannot support a real relationship comparison. */
+    /** Set when the upload cannot support a real relationship comparison, or the export is date-limited. */
     warning?: string;
+    /** Human range from the export header, when Instagram included one. */
+    coverage?: string;
   };
 }
 

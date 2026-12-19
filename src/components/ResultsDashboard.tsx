@@ -120,8 +120,7 @@ export function ResultsDashboard({
       </div>
 
       <p className="text-center text-xs leading-relaxed text-zinc-500">
-        These counts come from the export file, not the live profile. Instagram’s
-        profile number updates immediately and is often a bit higher.
+        These counts are whoever is inside the export, not the number on your Instagram profile.
       </p>
 
       {result.meta.warning && (

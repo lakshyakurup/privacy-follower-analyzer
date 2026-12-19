@@ -44,6 +44,10 @@ export default function HomePage() {
         snap
       );
       withDiff.meta.filesRead = outcome.data.meta.filesRead;
+      withDiff.meta.coverage = outcome.data.meta.coverage;
+      if (outcome.data.meta.warning && !withDiff.meta.warning) {
+        withDiff.meta.warning = outcome.data.meta.warning;
+      }
       setResult(withDiff);
     } catch (e) {
       setError({

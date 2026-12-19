@@ -30,6 +30,7 @@ export interface ExtractedLists {
   following: AccountEntry[];
   pending: AccountEntry[];
   filesRead: string[];
+  coverage?: { start: string; end: string } | null;
   error?: ParseError;
 }
 
@@ -167,28 +168,58 @@ function parseJson(text: string): AccountEntry[] {
   return accounts.length > 0 ? accounts : scrapeLoose(cleaned);
 }
 
+function parseIgDate(text: string): number | undefined {
+  const cleaned = text.replace(/\u202f/g, " ").replace(/\s+/g, " ").trim();
+  const match = cleaned.match(
+    /^([A-Za-z]{3,9})\s+(\d{1,2}),\s+(\d{4})\s+(\d{1,2}):(\d{2})\s*([ap]m)$/i,
+  );
+  if (!match) return;
+  const months: Record<string, number> = {
+    jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5,
+    jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11,
+  };
+  const month = months[match[1].slice(0, 3).toLowerCase()];
+  if (month === undefined) return;
+  const ms = Date.UTC(Number(match[3]), month, Number(match[2]), 12, 0, 0);
+  if (!Number.isFinite(ms)) return;
+  return Math.floor(ms / 1000);
+}
+
+function dated(username: string, when?: number): AccountEntry {
+  const entry: AccountEntry = { username };
+  if (when && when > 0) {
+    entry.timestamp = when;
+    entry.date = new Date(when * 1000).toISOString();
+  }
+  return entry;
+}
+
 function parseHtml(html: string): AccountEntry[] {
   const found: AccountEntry[] = [];
-  if (typeof DOMParser !== "undefined") {
-    try {
-      const doc = new DOMParser().parseFromString(html, "text/html");
-      doc.querySelectorAll("a[href]").forEach((anchor) => {
-        const href = anchor.getAttribute("href") || "";
-        if (!/instagram\.com/i.test(href) && !href.includes("_u/") && !href.startsWith("/")) return;
-        const text = normalizeHandle(anchor.textContent || "");
-        const fromHref = usernameFromHref(href);
-        const username = text || fromHref;
-        if (username) found.push({ username });
-      });
-      doc.querySelectorAll("h1, h2").forEach((heading) => {
-        const username = normalizeHandle(heading.textContent || "");
-        if (username && username !== "following" && username !== "followers") found.push({ username });
-      });
-    } catch {
-      /* regex below */
-    }
+  const linkRe =
+    /<a[^>]*href="(https?:\/\/(?:www\.)?instagram\.com\/[^"]+)"[^>]*>[\s\S]*?<\/a>(?:\s*<\/div>\s*<div>([^<]+)<\/div>)?/gi;
+  let match: RegExpExecArray | null;
+  while ((match = linkRe.exec(html))) {
+    const username = usernameFromHref(match[1] ?? "");
+    if (!username) continue;
+    found.push(dated(username, match[2] ? parseIgDate(match[2]) : undefined));
   }
-  return dedupe(found.concat(scrapeLoose(html)));
+
+  const rowRe =
+    /Username<\/td>\s*<td[^>]*>\s*([^<]+?)\s*<\/td>[\s\S]{0,500}?_a6-o">([^<]+)</gi;
+  while ((match = rowRe.exec(html))) {
+    const username = normalizeHandle(match[1] ?? "");
+    if (!username) continue;
+    found.push(dated(username, parseIgDate(match[2] ?? "")));
+  }
+
+  return found.length ? dedupe(found) : scrapeLoose(html);
+}
+
+function readCoverage(text: string): { start: string; end: string } | null {
+  const times = [...text.matchAll(/datetime="(\d{4}-\d{2}-\d{2}T[^"]+)"/g)].map((m) => m[1]);
+  if (times.length >= 3) return { start: times[1] ?? "", end: times[2] ?? "" };
+  return null;
 }
 
 /** Use the file name only. The parent folder is named followers_and_following for every list. */
@@ -196,15 +227,13 @@ function classifyName(path: string): Bucket | null {
   const base = path.replace(/\\/g, "/").split("/").pop()?.toLowerCase() ?? "";
   if (!/\.(json|html?)$/.test(base)) return null;
   if (
-    /blocked|restrict|close_friend|hide_story|recently_unfollowed|removed_suggestion|hashtag|favorited|liked_|secret_/.test(
+    /blocked|restrict|close_friend|hide_story|recently_unfollowed|removed_suggestion|recent_follow_request|hashtag|favorited|liked_|secret_/.test(
       base,
     )
   ) {
     return null;
   }
-  if (base.includes("pending") || base.includes("follow_request") || base.includes("requests_sent")) {
-    return "pending";
-  }
+  if (base.includes("pending")) return "pending";
   if (base.includes("following") && !base.includes("follower")) return "following";
   if (base.includes("follower")) return "followers";
   return null;
@@ -258,6 +287,7 @@ async function extractFromZip(file: File): Promise<ExtractedLists> {
 
   const buckets: Record<Bucket, AccountEntry[]> = { followers: [], following: [], pending: [] };
   const filesRead: string[] = [];
+  let coverage: { start: string; end: string } | null = null;
 
   for (const name of Object.keys(zip.files)) {
     const entry = zip.files[name];
@@ -282,6 +312,7 @@ async function extractFromZip(file: File): Promise<ExtractedLists> {
       continue;
     }
     if (!text.trim()) continue;
+    if (!coverage) coverage = readCoverage(text);
 
     const kind = kindFromText(text, named);
     if (!kind) continue;
@@ -295,6 +326,7 @@ async function extractFromZip(file: File): Promise<ExtractedLists> {
     following: dedupe(buckets.following),
     pending: dedupe(buckets.pending),
     filesRead,
+    coverage,
   };
 }
 
@@ -319,10 +351,18 @@ async function extractLoose(file: File): Promise<ExtractedLists> {
     };
   }
 
+  if (
+    /blocked|restrict|close_friend|hide_story|recently_unfollowed|removed_suggestion|recent_follow_request|hashtag|favorited|liked_|secret_/.test(
+      lower,
+    )
+  ) {
+    return { followers: [], following: [], pending: [], filesRead: [] };
+  }
+
   const accounts = isHtml && !isJson ? parseHtml(text) : accountsFrom(file.name, text);
   const guessed =
     named ??
-    (lower.includes("pending") || lower.includes("follow_request")
+    (lower.includes("pending")
       ? "pending"
       : lower.includes("following") && !lower.includes("follower")
         ? "following"
@@ -348,6 +388,7 @@ async function extractLoose(file: File): Promise<ExtractedLists> {
     following: kind === "following" ? accounts : [],
     pending: kind === "pending" ? accounts : [],
     filesRead: [`${file.name} → ${kind} (${accounts.length})`],
+    coverage: readCoverage(text),
   };
 }
 
@@ -361,11 +402,13 @@ export async function parseExportFile(input: File | File[]): Promise<ParseOutcom
   let following: AccountEntry[] = [];
   let pending: AccountEntry[] = [];
   const filesRead: string[] = [];
+  let coverage: { start: string; end: string } | null = null;
   let onlyError: ParseError | undefined;
 
   for (const file of files) {
     const part = isZipFile(file) ? await extractFromZip(file) : await extractLoose(file);
     filesRead.push(...part.filesRead);
+    if (!coverage && part.coverage) coverage = part.coverage;
     if (part.error) {
       onlyError = part.error;
       continue;
@@ -392,5 +435,29 @@ export async function parseExportFile(input: File | File[]): Promise<ParseOutcom
 
   const analysis = computeRelationships(followers, following, pending, "upload");
   analysis.meta.filesRead = filesRead;
+  applyCoverage(analysis, coverage);
   return { ok: true, data: analysis };
+}
+
+function applyCoverage(
+  analysis: { meta: { warning?: string; coverage?: string } },
+  coverage: { start: string; end: string } | null,
+) {
+  if (!coverage?.start || !coverage.end) return;
+  const start = new Date(coverage.start);
+  const end = new Date(coverage.end);
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return;
+  const days = (end.getTime() - start.getTime()) / 86_400_000;
+  const fmt = (iso: string) =>
+    new Date(iso).toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      timeZone: "UTC",
+    });
+  const label = `${fmt(coverage.start)} – ${fmt(coverage.end)}`;
+  analysis.meta.coverage = label;
+  if (days > 0 && days < 400 && !analysis.meta.warning) {
+    analysis.meta.warning = `This ZIP is not your whole account. Instagram says it only contains ${label}. Your profile counts everyone, including people from before ${fmt(coverage.start)}, so these totals will not match the profile. Export again and set Date range to All time.`;
+  }
 }
